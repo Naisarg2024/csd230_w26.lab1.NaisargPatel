@@ -1,4 +1,13 @@
 package csd230.lab1.controllers;
+import csd230.lab1.entities.OrderEntity;
+import csd230.lab1.entities.ProductEntity;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PostMapping;
+
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
 import csd230.lab1.entities.BookEntity;
 import csd230.lab1.entities.CartEntity;
 import csd230.lab1.repositories.BookEntityRepository;
@@ -12,6 +21,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Controller
 @RequestMapping("/cart")
 public class CartController {
+    @Autowired
+    private csd230.lab1.repositories.OrderEntityRepository orderRepository;
+
     @Autowired
     private CartEntityRepository cartRepository;
     @Autowired
@@ -57,5 +69,65 @@ public class CartController {
         }
         return "redirect:/cart";
     }
+
+    @PostMapping("/checkout")
+    @Transactional
+    public String checkout() {
+
+        Long defaultCartId = 1L;
+
+        CartEntity cart = cartRepository.findById(defaultCartId).orElse(null);
+
+        if (cart == null || cart.getProducts() == null || cart.getProducts().isEmpty()) {
+            return "redirect:/cart?error=empty";
+        }
+
+        OrderEntity order = new OrderEntity();
+        order.setOrderDate(LocalDateTime.now());
+
+        double total = 0.0;
+
+        List<ProductEntity> items = new ArrayList<>(cart.getProducts());
+
+        for (ProductEntity p : items) {
+
+            total += p.getPrice(); // change if your getter name differs
+
+            if (p instanceof BookEntity book) {
+                int copies = book.getCopies(); // change if your getter name differs
+                if (copies > 0) {
+                    book.setCopies(copies - 1);
+                    bookRepository.save(book);
+                } else {
+                    total -= p.getPrice();
+                    continue;
+                }
+            }
+
+            order.getProducts().add(p);
+        }
+
+        order.setTotalAmount(total);
+
+        cart.getProducts().clear();
+
+        OrderEntity savedOrder = orderRepository.save(order);
+        cartRepository.save(cart);
+
+        return "redirect:/cart/order/" + savedOrder.getId();
+    }
+
+    @GetMapping("/order/{orderId}")
+    public String orderDetails(@PathVariable Long orderId, Model model) {
+
+        OrderEntity order = orderRepository.findById(orderId).orElse(null);
+        if (order == null) {
+            return "redirect:/cart?error=orderNotFound";
+        }
+
+        model.addAttribute("order", order);
+        return "orderDetails";
+    }
+
 }
 

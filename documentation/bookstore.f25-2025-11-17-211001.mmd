@@ -14,7 +14,12 @@ classDiagram
     Serializable <|.. Product
     Product <-- CashTill
 
+%% --- Cart relationship ---
     Cart "1" --> "0..*" Product
+
+%% --- NEW: Order snapshot relationship ---
+    Order "1" --> "0..*" Product
+
     CashTill ..> Cart
     CashTill ..> SaleableItem
 
@@ -100,10 +105,10 @@ classDiagram
     }
 
     class Laptop{
-        -int ramGB
-        -int storageGB
+        -int ramGb
+        -int storageGb
         +Laptop()
-        +Laptop(String title, double price, int warrantyMonths, int ramGB, int storageGB)
+        +Laptop(String title, double price, int warrantyMonths, int ramGb, int storageGb)
         +edit()
         +initialize()
         +sellItem()
@@ -116,6 +121,17 @@ classDiagram
         +getItems() List~Product~
         +getTotal() double
         +clear()
+    }
+
+%% --- NEW ENTITY ---
+    class Order{
+        -Long id
+        -double totalAmount
+        -LocalDateTime orderDate
+        -Set~Product~ products
+        +addProduct(Product)
+        +getTotalAmount() double
+        +getOrderDate() LocalDateTime
     }
 
     class CashTill{
