@@ -4,13 +4,13 @@ import java.util.Objects;
 
 public abstract class Publication extends Product {
     private String title = "";
-    private double price = 0.0;
-    private int copies = 0;
+    private Double price = 0.0;
+    private Integer copies = 0;
 
     public Publication() {
     }
 
-    public Publication(String title, double price, int copies) {
+    public Publication(String title, Double price, Integer copies) {
         this.title = title;
         this.price = price;
         this.copies = copies;
@@ -20,6 +20,14 @@ public abstract class Publication extends Product {
     public void initialize() {
         System.out.println("Enter Title:");
         this.title = getInput("Available Title"); // "Available Title" is default if empty
+    }
+
+    public Integer getCopies() {
+        return copies;
+    }
+
+    public void setCopies(Integer copies) {
+        this.copies = copies;
     }
 
     // Helper used by subclasses during initialize
@@ -60,13 +68,10 @@ public abstract class Publication extends Product {
         this.title = title;
     }
 
-    public int getCopies() {
-        return copies;
+    public void setPrice(Double price) {
+        this.price = price;
     }
 
-    public void setCopies(int copies) {
-        this.copies = copies;
-    }
 
     @Override
     public String toString() {
@@ -75,12 +80,9 @@ public abstract class Publication extends Product {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Publication)) return false;
+        if (o == null || getClass() != o.getClass()) return false;
         Publication that = (Publication) o;
-        return Double.compare(that.price, price) == 0 &&
-                copies == that.copies &&
-                Objects.equals(title, that.title);
+        return Objects.equals(title, that.title) && Objects.equals(price, that.price) && Objects.equals(copies, that.copies);
     }
 
     @Override
